@@ -1,9 +1,16 @@
-#include "memory.h"
-
 #include <stdio.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include "hardware/regs/addressmap.h"
 #include "pico/stdlib.h"
+
+
+#include "memory.h"
+#include "command.h"
+#include "device/device.h"
+
+
+int main(void);
 
 extern char __flash_binary_start;
 extern char __flash_binary_end;
@@ -17,6 +24,9 @@ extern char __bss_end__;
 extern char __HeapLimit;
 extern char __StackBottom;
 extern char __StackTop;
+
+uint32_t data_variable = 100;
+uint32_t bss_variable;
 
 static void row(const char *name, uintptr_t start, uintptr_t end)
 {
@@ -55,4 +65,39 @@ void mem_info(void)
     printf("  %-11s %8u of %u\n", "flash free", flash_free, (unsigned)PICO_FLASH_SIZE_BYTES);
     printf("  %-11s %8u = data %u + bss %u\n", "ram used", ram_used, data_size, bss_size);
     printf("  %-11s %8u for heap and %u for stack\n", "ram free", ram_heap, ram_stack);
+}
+
+void fw_info(void)
+{
+    data_variable = data_variable + 1;
+    bss_variable = bss_variable + 1;
+    uint16_t *main_code = (uint16_t *)((uintptr_t)main & ~1u);
+    uint16_t *fw_info_code = (uint16_t *)((uintptr_t)fw_info & ~1u);
+
+    uint32_t stack_variable = 1946;
+    uint32_t *heap_variable = malloc(sizeof(uint32_t));
+
+    if (heap_variable != NULL){
+        *heap_variable = 1951;
+    }
+
+    printf("%-15s %-11s %s\n", "object", "address", "value");
+    printf("%-15s 0x%08x 0x%04x\n", "main", (unsigned)(uintptr_t)main, (unsigned)*main_code);
+    printf("%-15s 0x%08x 0x%04x\n", "fw_info", (unsigned)(uintptr_t)fw_info, (unsigned)*fw_info_code);
+    
+    printf("%-15s 0x%08x\n", "commands", (unsigned)(uintptr_t)commands);
+
+    for (uint i = 0; i < command_count; i++){
+        printf("- %-13s 0x%08x\n", commands[i].name, (unsigned)(uintptr_t)&commands[i].handler);
+    }
+    
+    printf("%-15s 0x%08x %s\n", "DEVICE_PROJECT", (unsigned)(uintptr_t)DEVICE_PROJECT, DEVICE_PROJECT);
+    printf("%-15s 0x%08x %s\n", "DEVICE_BOARD", (unsigned)(uintptr_t)DEVICE_BOARD, DEVICE_BOARD);
+
+    printf("%-15s 0x%08x %u\n", "data_variable", (unsigned)(uintptr_t)&data_variable, (unsigned)data_variable);
+    printf("%-15s 0x%08x %u\n", "bss_variable", (unsigned)(uintptr_t)&bss_variable, (unsigned)bss_variable);
+
+    printf("%-15s 0x%08x %u\n", "stack_variable", (unsigned)(uintptr_t)&stack_variable, (unsigned)stack_variable);
+    printf("%-15s 0x%08x %u\n", "heap_variable", (unsigned)(uintptr_t)heap_variable, (unsigned)*heap_variable);
+    free(heap_variable);
 }
