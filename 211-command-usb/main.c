@@ -1,5 +1,5 @@
 #include <string.h>
-#include "pico\types.h"
+#include "pico/types.h"
 
 #include "command.h"
 #include "led.h"
