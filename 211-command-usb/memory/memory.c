@@ -2,11 +2,13 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include "hardware/regs/addressmap.h"
+#include "hardware/regs/sio.h"
 #include "pico/stdlib.h"
 
 
 #include "memory.h"
 #include "command.h"
+#include "led/led.h"
 #include "device/device.h"
 
 
@@ -100,4 +102,26 @@ void fw_info(void)
     printf("%-15s 0x%08x %u\n", "stack_variable", (unsigned)(uintptr_t)&stack_variable, (unsigned)stack_variable);
     printf("%-15s 0x%08x %u\n", "heap_variable", (unsigned)(uintptr_t)heap_variable, (unsigned)*heap_variable);
     free(heap_variable);
+}
+
+void boot_info(void)
+{
+    #define VECTOR_TABLE 0x10000100
+    const uint32_t *vectors = (const uint32_t *)VECTOR_TABLE;
+
+    volatile uint32_t *gpio_in = (uint32_t *)(SIO_BASE + SIO_GPIO_IN_OFFSET);
+    
+    uint32_t led_bit = (*gpio_in >> led_pin()) & 1u;
+    uint32_t sdk_led_bit = gpio_get(led_pin());
+
+    uint32_t stack_top = vectors[0];
+    uint32_t reset_handler = vectors[1];
+
+    printf("%-14s 0x%08x\n", "vector table", (unsigned)(uintptr_t)vectors);
+    printf("  %-12s 0x%08x\n", "stack top", stack_top);
+    printf("  %-12s 0x%08x\n", "reset", reset_handler);
+    printf("  %-12s 0x%08x\n", "reset (even)", (uint32_t)(reset_handler & ~1u));
+    printf("%-14s 0x%08x\n", "gpio in", (unsigned)(uintptr_t)gpio_in);
+    printf("  %-12s %1u\n", "led bit", led_bit);
+    printf("  %-12s %1u\n", "gpio_get", sdk_led_bit);
 }
