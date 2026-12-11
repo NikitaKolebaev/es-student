@@ -13,6 +13,7 @@
 #include "device.h"
 #include "profiling.h"
 #include "led-task.h"
+#include "button-task.h"
 
 // ---------- Типы ----------
 
@@ -190,6 +191,14 @@ static void cmd_led_period(const command_t *command)
     print_led_state();
 }
 
+static void cmd_button(const command_t *command)
+{
+    (void)command;
+    printf("button: %s, presses %lu\n",
+           button_task_is_pressed() ? "pressed" : "released",
+           (unsigned long)button_task_get_press_count());
+}
+
 // ---------- Таблица команд ----------
 
 // help в таблице нет: его выполняет api_handle() сама
@@ -203,6 +212,7 @@ static const api_command_t api_commands[] = {
     {"led_disable",     "turn led off",                             cmd_led_disable},
     {"led_blink",       "make led blink",                           cmd_led_blink},
     {"led_period",      "set blink period: led_period <period_ms>", cmd_led_period},
+    {"button",          "button state and press count",             cmd_button},
 };
 
 static const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);

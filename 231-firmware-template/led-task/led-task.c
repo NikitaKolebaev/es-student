@@ -75,6 +75,23 @@ led_state_t led_task_get_state(void)
     return led_state;
 }
 
+void led_task_next_state(void)
+{
+    // Идём через set_state: действие при входе выполняется как при команде
+    switch (led_state)
+    {
+    case LED_STATE_OFF:
+        led_task_set_state(LED_STATE_ON);
+        break;
+    case LED_STATE_ON:
+        led_task_set_state(LED_STATE_BLINK);
+        break;
+    case LED_STATE_BLINK:
+        led_task_set_state(LED_STATE_OFF);
+        break;
+    }
+}
+
 bool led_task_set_period_ms(uint32_t new_period_ms)
 {
     // С нулевым периодом светодиод переключался бы
