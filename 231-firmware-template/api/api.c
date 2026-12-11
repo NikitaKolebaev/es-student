@@ -12,6 +12,7 @@
 
 #include "device.h"
 #include "profiling.h"
+#include "led-task.h"
 
 // ---------- Типы ----------
 
@@ -129,6 +130,66 @@ static void cmd_main_time_reset(const command_t *command)
     printf("max reset\n");
 }
 
+static const char *led_state_name(led_state_t state)
+{
+    switch (state)
+    {
+    case LED_STATE_OFF:   return "off";
+    case LED_STATE_ON:    return "on";
+    case LED_STATE_BLINK: return "blink";
+    }
+    return "?";
+}
+
+// Ответ всех команд светодиода: состояние и период
+static void print_led_state(void)
+{
+    printf("led: %s, period %lu ms\n",
+           led_state_name(led_task_get_state()),
+           (unsigned long)led_task_get_period_ms());
+}
+
+static void cmd_led_enable(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_ON);
+    print_led_state();
+}
+
+static void cmd_led_disable(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_OFF);
+    print_led_state();
+}
+
+static void cmd_led_blink(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_BLINK);
+    print_led_state();
+}
+
+static void cmd_led_period(const command_t *command)
+{
+    uint32_t period_ms;
+
+    if (command->argc != 1 || !parse_u32(command->argv[0], &period_ms))
+    {
+        printf("error: usage led_period <period_ms>\n");
+        return;
+    }
+
+    // годится ли такой период, решает задача светодиода
+    if (!led_task_set_period_ms(period_ms))
+    {
+        printf("error: period_ms must be greater than 0\n");
+        return;
+    }
+
+    print_led_state();
+}
+
 // ---------- Таблица команд ----------
 
 // help в таблице нет: его выполняет api_handle() сама
@@ -138,6 +199,10 @@ static const api_command_t api_commands[] = {
     {"calc_pi",         "calculate pi: calc_pi [terms]",           cmd_calc_pi},
     {"main_time_exec",  "superloop iteration: average and maximum", cmd_main_time_exec},
     {"main_time_reset", "reset maximum iteration",                 cmd_main_time_reset},
+    {"led_enable",      "turn led on",                              cmd_led_enable},
+    {"led_disable",     "turn led off",                             cmd_led_disable},
+    {"led_blink",       "make led blink",                           cmd_led_blink},
+    {"led_period",      "set blink period: led_period <period_ms>", cmd_led_period},
 };
 
 static const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
