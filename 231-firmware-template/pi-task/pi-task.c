@@ -1,6 +1,6 @@
 #include "pi-task.h"
 
-#include "pico/stdlib.h"
+#include "systime/systime.h"
 
 // Прикидка: член ряда стоит около 585 тактов, при 125 МГц это 4,7 мкс.
 // Порция должна уложиться в 0,5 мс: 500 мкс / 4,7 мкс ≈ 100 членов
@@ -34,7 +34,7 @@ bool pi_task_start(uint32_t terms)
     pi_k = 0;
     pi_sum = 0.0;
     pi_sign = 1.0;
-    pi_start_us = time_us_64();
+    pi_start_us = systime_us();
     pi_state = PI_STATE_RUNNING;
     return true;
 }
@@ -68,7 +68,7 @@ void pi_task_handle(void)
         {
             // Сумма ряда равна π/4
             pi_result = 4.0 * pi_sum;
-            pi_end_us = time_us_64();
+            pi_end_us = systime_us();
             pi_state = PI_STATE_DONE;
         }
         break;

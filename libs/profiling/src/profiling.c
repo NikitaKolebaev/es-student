@@ -1,6 +1,8 @@
-#include "profiling.h"
+#include "profiling/profiling.h"
 
-#include "pico/stdlib.h"
+#include <stddef.h>
+
+#include "systime/systime.h"
 
 typedef struct {
     const char *name;     // NULL — секундомер не заведён
@@ -25,6 +27,7 @@ void profiling_stopwatch_init(uint32_t id, const char *name)
     stopwatches[id].max_us = 0;
 }
 
+#if PROFILING_ENABLED
 void profiling_start(uint32_t id)
 {
     if (id >= PROFILING_MAX_STOPWATCHES || stopwatches[id].name == NULL)
@@ -32,7 +35,7 @@ void profiling_start(uint32_t id)
         return;
     }
 
-    stopwatches[id].started_us = time_us_32();
+    stopwatches[id].started_us = (uint32_t)systime_us();
 }
 
 void profiling_stop(uint32_t id)
@@ -43,7 +46,7 @@ void profiling_stop(uint32_t id)
     }
 
     // Разность беззнаковая, поэтому верна и при переполнении счётчика
-    uint32_t elapsed_us = time_us_32() - stopwatches[id].started_us;
+    uint32_t elapsed_us = (uint32_t)systime_us() - stopwatches[id].started_us;
 
     stopwatches[id].sum_us += elapsed_us;
     stopwatches[id].count++;
@@ -53,6 +56,7 @@ void profiling_stop(uint32_t id)
         stopwatches[id].max_us = elapsed_us;
     }
 }
+#endif
 
 bool profiling_get(uint32_t id, profiling_result_t *result)
 {

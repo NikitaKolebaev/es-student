@@ -2,6 +2,8 @@
 
 #include "pico/stdlib.h"
 
+#include "systime/systime.h"
+
 #include "led-task.h"
 
 // Кнопка замыкает GP15 на землю
@@ -33,7 +35,7 @@ static void button_set_state(button_state_t state)
     case BUTTON_STATE_PRESS_PENDING:
     case BUTTON_STATE_RELEASE_PENDING:
         // Запоминаем, когда уровень сменился: от этого момента считаем 20 мс
-        changed_us = time_us_64();
+        changed_us = systime_us();
         break;
     case BUTTON_STATE_PRESSED:
         // Нажатие подтверждено: засчитываем и переключаем светодиод
@@ -73,7 +75,7 @@ void button_task_handle(void)
             // Это был дребезг или помеха
             button_set_state(BUTTON_STATE_RELEASED);
         }
-        else if (time_us_64() - changed_us >= BUTTON_DEBOUNCE_US)
+        else if (systime_us() - changed_us >= BUTTON_DEBOUNCE_US)
         {
             button_set_state(BUTTON_STATE_PRESSED);
         }
@@ -93,7 +95,7 @@ void button_task_handle(void)
             // иначе нажатие засчиталось бы повторно
             button_state = BUTTON_STATE_PRESSED;
         }
-        else if (time_us_64() - changed_us >= BUTTON_DEBOUNCE_US)
+        else if (systime_us() - changed_us >= BUTTON_DEBOUNCE_US)
         {
             button_set_state(BUTTON_STATE_RELEASED);
         }

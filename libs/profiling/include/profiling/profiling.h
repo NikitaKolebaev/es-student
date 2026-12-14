@@ -3,6 +3,11 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+// По умолчанию профилирование включено
+#ifndef PROFILING_ENABLED
+#define PROFILING_ENABLED 1
+#endif
+
 // Сколько секундомеров можно завести
 #define PROFILING_MAX_STOPWATCHES 8
 
@@ -12,21 +17,25 @@
 // и результаты нужно сбросить командой profiling_reset.
 
 typedef struct {
-    const char *name;     // имя секундомера
-    uint32_t count;       // число замеров
-    float mean_us;        // среднее арифметическое, мкс
-    uint32_t max_us;      // максимум, мкс
+    const char *name;
+    uint32_t count;
+    float mean_us;
+    uint32_t max_us;
 } profiling_result_t;
 
-// Заводит секундомер с номером id. Строка name должна жить всё время работы
-// (подойдёт строковый литерал).
+// Строка name должна жить всё время работы (подойдёт строковый литерал)
 void profiling_stopwatch_init(uint32_t id, const char *name);
 
+#if PROFILING_ENABLED
 void profiling_start(uint32_t id);
 void profiling_stop(uint32_t id);
+#else
+// Профилирование выключено: вызовы ничего не делают
+#define profiling_start(id) ((void)0)
+#define profiling_stop(id) ((void)0)
+#endif
 
 // false — секундомер с таким номером не заведён
 bool profiling_get(uint32_t id, profiling_result_t *result);
 
-// Сбрасывает результаты всех секундомеров
 void profiling_reset(void);
