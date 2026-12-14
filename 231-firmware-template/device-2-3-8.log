@@ -1,0 +1,137 @@
+задание: 2.3.8
+проект: 231-firmware-template
+устройство: 2e8a:000a
+серийный номер: E6635898637DB42C
+порт: COM3
+начало: 2026-12-14T03:41:49
+   0.000 --> 
+   0.503 --> help
+   0.504 <-- help
+   0.505 <-- help             list of commands
+   0.505 <-- info             device passport
+   0.505 <-- uptime           time since reset
+   0.505 <-- led_enable       turn led on
+   0.505 <-- led_disable      turn led off
+   0.505 <-- led_blink        make led blink
+   0.567 <-- led_period       set blink period: led_period <period_ms>
+   0.567 <-- button           button state and press count
+   0.567 <-- pi_start         start pi calculation: pi_start [<terms>]
+   0.567 <-- pi               pi result or calculation state
+   0.567 <-- profiling        stopwatch results
+   0.567 <-- profiling_reset  reset stopwatch results
+   1.527 --> info
+   1.592 <-- info
+   1.592 <-- name: es-cmd-usb
+   1.592 <-- version: 1.0.0
+   1.592 <-- project: 231-firmware-template
+   1.592 <-- repo: https://github.com/NikitaKolebaev/es-student
+   1.592 <-- board: pico
+   1.592 <-- serial: E6635898637DB42C
+   1.592 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.592 <-- pico-sdk: 2.3.0
+   2.549 --> uptime
+   2.613 <-- uptime
+   2.614 <-- uptime: 58762 ms
+   3.576 -->    uptime    
+   3.640 <-- uptime
+   3.640 <-- uptime: 59789 ms
+   4.597 --> upx<BS>time
+   4.660 <-- upx<BS> <BS>time
+   4.661 <-- uptime: 60810 ms
+   5.623 --> xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   5.683 <-- xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   5.683 <-- error: command longer than 63 characters or 4 arguments
+   6.641 --> led_period 1 2 3 4 5
+   6.705 <-- led_period 1 2 3 4 5
+   6.705 <-- error: command longer than 63 characters or 4 arguments
+   7.668 --> blink
+   7.731 <-- blink
+   7.732 <-- error: unknown command 'blink', try help
+   8.690 --> led_enable
+   8.754 <-- led_enable
+   8.754 <-- led: on, period 1000 ms
+   9.714 --> led_disable
+   9.777 <-- led_disable
+   9.778 <-- led: off, period 1000 ms
+  10.734 --> led_period 2000
+  10.798 <-- led_period 2000
+  10.798 <-- led: off, period 2000 ms
+  11.779 --> led_blink
+  11.842 <-- led_blink
+  11.843 <-- led: blink, period 2000 ms
+  12.802 --> led_period
+  12.865 <-- led_period
+  12.865 <-- error: usage led_period <period_ms>
+  13.824 --> led_period 5x
+  13.888 <-- led_period 5x
+  13.888 <-- error: usage led_period <period_ms>
+  14.844 --> led_period -1
+  14.907 <-- led_period -1
+  14.908 <-- error: usage led_period <period_ms>
+  15.868 --> led_period 4294967296
+  15.931 <-- led_period 4294967296
+  15.932 <-- error: usage led_period <period_ms>
+  16.889 --> led_period 0
+  16.953 <-- led_period 0
+  16.953 <-- error: period_ms must be greater than 0
+  17.914 --> led_period 1000
+  17.977 <-- led_period 1000
+  17.977 <-- led: blink, period 1000 ms
+  18.936 --> button
+  18.999 <-- button
+  19.000 <-- button: released, presses 0
+  19.954 --> pi
+  20.018 <-- pi
+  20.018 <-- pi: not started
+  20.979 --> pi_start 0
+  21.041 <-- pi_start 0
+  21.041 <-- error: terms must be greater than 0
+  22.001 --> pi_start 5x
+  22.065 <-- pi_start 5x
+  22.065 <-- error: usage pi_start [<terms>]
+  23.024 --> pi_start 10 20
+  23.087 <-- pi_start 10 20
+  23.087 <-- error: usage pi_start [<terms>]
+  24.050 --> profiling_reset
+  24.114 <-- profiling_reset
+  24.114 <-- profiling reset
+  25.058 --> pi_start
+  25.121 <-- pi_start
+  25.121 <-- pi: started, 1000000 terms
+  25.570 --> pi
+  25.633 <-- pi
+  25.633 <-- pi: running
+  26.081 --> pi_start 1000
+  26.144 <-- pi_start 1000
+  26.144 <-- error: pi is busy
+  26.582 --> uptime
+  26.646 <-- uptime
+  26.646 <-- uptime: 82798 ms
+  27.095 --> p
+  33.157 --> i
+  33.221 <-- pi
+  33.221 <-- pi: 3.141591654 in 4781 ms
+  34.180 --> profiling
+  34.181 <-- profiling
+  34.181 <-- loop       count 587704     mean 16.59 us  max 620 us
+  34.181 <-- command    count 587704     mean 2.68 us  max 255 us
+  34.181 <-- led        count 587704     mean 1.24 us  max 22 us
+  34.182 <-- button     count 587704     mean 0.80 us  max 24 us
+  34.244 <-- pi         count 587704     mean 8.83 us  max 511 us
+  35.202 --> pi_start 100000
+  35.266 <-- pi_start 100000
+  35.266 <-- pi: started, 100000 terms
+  36.224 --> pi
+  36.287 <-- pi
+  36.288 <-- pi: 3.141582654 in 477 ms
+  37.236 --> profiling_reset
+  37.299 <-- profiling_reset
+  37.300 <-- profiling reset
+  38.256 --> profiling
+  38.257 <-- profiling
+  38.257 <-- loop       count 110057     mean 8.61 us  max 148 us
+  38.257 <-- command    count 110057     mean 2.68 us  max 126 us
+  38.257 <-- led        count 110057     mean 1.24 us  max 15 us
+  38.257 <-- button     count 110057     mean 0.80 us  max 16 us
+  38.319 <-- pi         count 110057     mean 0.86 us  max 19 us
+итог: отправлено кадров 36, принято строк 94
