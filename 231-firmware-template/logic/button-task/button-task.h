@@ -4,7 +4,11 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-void button_task_init(void);
+// Функция, которую задача вызывает на каждое нажатие
+typedef void (*button_task_callback_t)(void);
+
+// on_press может быть NULL: тогда о нажатии никто не узнает
+void button_task_init(button_task_callback_t on_press);
 void button_task_handle(void);
 
 // Нажата ли кнопка (с учётом подавления дребезга)

@@ -1,27 +1,24 @@
-#include "led-task.h"
+#include "led-task/led-task.h"
 
-#include "pico/stdlib.h"
-
+#include "platform/platform.h"
 #include "systime/systime.h"
+
 #define LED_DEFAULT_PERIOD_MS 1000
 
-// Состояние задачи: внутреннее связывание, только для этого файла
 static led_state_t led_state;
 static uint32_t period_ms;
 static uint64_t half_period_us;
 static uint64_t last_toggle_us;
+static bool led_level;   // что сейчас выставлено на светодиоде
 
-// Вывод светодиода знает только этот модуль
 static void led_set(bool on)
 {
-    gpio_put(PICO_DEFAULT_LED_PIN, on);
+    led_level = on;
+    platform_led_set(on);
 }
 
 void led_task_init(void)
 {
-    gpio_init(PICO_DEFAULT_LED_PIN);
-    gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
-
     led_task_set_period_ms(LED_DEFAULT_PERIOD_MS);
     led_task_set_state(LED_STATE_BLINK);
 }
@@ -71,8 +68,6 @@ void led_task_next_state(void)
 
 bool led_task_set_period_ms(uint32_t new_period_ms)
 {
-    // С нулевым периодом светодиод переключался бы
-    // на каждой итерации: такой период не принимается
     if (new_period_ms == 0)
     {
         return false;
@@ -95,13 +90,11 @@ void led_task_handle(void)
     {
     case LED_STATE_OFF:
     case LED_STATE_ON:
-        // Светодиод установлен при входе в состояние, делать нечего
         break;
     case LED_STATE_BLINK:
-        // Каждые полпериода переключаем светодиод
         if (systime_period_elapsed(&last_toggle_us, half_period_us))
         {
-            led_set(!gpio_get(PICO_DEFAULT_LED_PIN));
+            led_set(!led_level);
         }
         break;
     }

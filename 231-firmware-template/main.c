@@ -1,14 +1,16 @@
-#include "pico/stdlib.h"
+#include <stddef.h>
 
 #include "logging/log.h"
 #include "profiling/profiling.h"
 #include "stdio-text-protocol/stdio-text-protocol.h"
 
-#include "api.h"
-#include "button-task.h"
+#include "api/api.h"
+#include "button-task/button-task.h"
+#include "led-task/led-task.h"
+#include "pi-task/pi-task.h"
+#include "platform/platform.h"
+
 #include "firmware.h"
-#include "led-task.h"
-#include "pi-task.h"
 
 // Номера секундомеров; порядок задаёт порядок строк в ответе profiling
 typedef enum {
@@ -21,7 +23,7 @@ typedef enum {
 
 int main()
 {
-    stdio_init_all();
+    platform_init();
 
     LOG_INF("%s %s\n", FIRMWARE_NAME, FIRMWARE_VERSION);
 
@@ -31,10 +33,12 @@ int main()
     profiling_stopwatch_init(STOPWATCH_BUTTON, "button");
     profiling_stopwatch_init(STOPWATCH_PI, "pi");
 
-    led_task_init();
-    button_task_init();
-    pi_task_init();
     stdio_text_protocol_init();
+    led_task_init();
+    pi_task_init();
+
+    // Нажатие переводит светодиод в следующее состояние
+    button_task_init(led_task_next_state);
 
     while (1)
     {

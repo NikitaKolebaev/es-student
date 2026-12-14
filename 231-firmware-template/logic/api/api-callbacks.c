@@ -1,4 +1,4 @@
-#include "api.h"
+#include "api/api-commands.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -6,29 +6,15 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
+#include "button-task/button-task.h"
 #include "device/device.h"
+#include "led-task/led-task.h"
+#include "pi-task/pi-task.h"
 #include "profiling/profiling.h"
 #include "systime/systime.h"
 
-#include "button-task.h"
 #include "firmware.h"
-#include "led-task.h"
-#include "pi-task.h"
-
-// ---------- Типы ----------
-
-// Обработчик команды: получает имя и аргументы
-typedef void (*api_callback_t)(const command_t *command);
-
-// Команда прибора: имя, справка для help и обработчик
-typedef struct
-{
-    const char *name;
-    const char *help;
-    api_callback_t callback;
-} api_command_t;
 
 // ---------- Разбор числа ----------
 
@@ -46,7 +32,6 @@ static bool parse_u32(const char *text, uint32_t *value)
     errno = 0;
     unsigned long number = strtoul(text, &end, 10);
 
-    // после числа остались символы или число не поместилось
     if (*end != '\0' || errno == ERANGE || number > UINT32_MAX)
     {
         return false;
@@ -134,7 +119,6 @@ static void cmd_led_period(const command_t *command)
         return;
     }
 
-    // годится ли такой период, решает задача светодиода
     if (!led_task_set_period_ms(period_ms))
     {
         printf("error: period_ms must be greater than 0\n");
@@ -162,7 +146,6 @@ static void cmd_pi_start(const command_t *command)
 {
     uint32_t terms = PI_DEFAULT_TERMS;
 
-    // Не больше одного аргумента, и он должен быть числом
     if (command->argc > 1 ||
         (command->argc == 1 && !parse_u32(command->argv[0], &terms)))
     {
@@ -210,7 +193,6 @@ static void cmd_pi(const command_t *command)
 
 // ---------- Профилирование ----------
 
-// cmd_profiling: в выключенной сборке только сообщение
 static void cmd_profiling(const command_t *command)
 {
     (void)command;
@@ -242,8 +224,8 @@ static void cmd_profiling_reset(const command_t *command)
 
 // ---------- Таблица команд ----------
 
-// help в таблице нет: его выполняет api_handle() сама
-static const api_command_t api_commands[] = {
+// help в таблице нет: его выполняет api_handle()
+const api_command_t api_commands[] = {
     {"info",            "device passport",                          cmd_info},
     {"uptime",          "time since reset",                         cmd_uptime},
     {"led_enable",      "turn led on",                              cmd_led_enable},
@@ -257,52 +239,4 @@ static const api_command_t api_commands[] = {
     {"profiling_reset", "reset stopwatch results",                  cmd_profiling_reset},
 };
 
-static const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
-
-// Печатает строку справки: имя в колонке шириной 16 символов, затем справка
-static void print_help_line(const char *name, const char *help)
-{
-    printf("%-16s %s\n", name, help);
-}
-
-static void cmd_help(void)
-{
-    print_help_line("help", "list of commands");
-
-    for (uint32_t i = 0; i < api_command_count; i++)
-    {
-        print_help_line(api_commands[i].name, api_commands[i].help);
-    }
-}
-
-// ---------- Точка входа модуля ----------
-
-void api_handle(const command_t *command)
-{
-    // 1. Команда принята не целиком: выполнять нельзя
-    if (command->truncated)
-    {
-        printf("error: command longer than 63 characters or 4 arguments\n");
-        return;
-    }
-
-    // 2. help выполняем сами
-    if (strcmp(command->name, "help") == 0)
-    {
-        cmd_help();
-        return;
-    }
-
-    // 3. Ищем команду в таблице
-    for (uint32_t i = 0; i < api_command_count; i++)
-    {
-        if (strcmp(command->name, api_commands[i].name) == 0)
-        {
-            api_commands[i].callback(command);
-            return;
-        }
-    }
-
-    // 4. Такой команды нет
-    printf("error: unknown command '%s', try help\n", command->name);
-}
+const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
